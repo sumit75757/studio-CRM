@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from 'firebase/auth';
 import {
@@ -84,6 +86,28 @@ export const useCrmStore = create((set, get) => ({
         err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password'
           ? 'Invalid email or password.'
           : err.message || 'Sign-in failed.';
+      set({ authError: message });
+      return false;
+    }
+  },
+
+  loginWithGoogle: async () => {
+    if (!auth) {
+      set({ authError: 'Firebase is not configured. Add your .env credentials.' });
+      return false;
+    }
+    set({ authError: null });
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      return true;
+    } catch (err) {
+      const message =
+        err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request'
+          ? 'Google sign-in was cancelled.'
+          : err.code === 'auth/popup-blocked'
+            ? 'Popup was blocked by your browser. Please allow popups and try again.'
+            : err.message || 'Google sign-in failed.';
       set({ authError: message });
       return false;
     }
