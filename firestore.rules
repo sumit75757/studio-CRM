@@ -2,17 +2,239 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the authenticated studio owner may read or write CRM collections.
-    match /inquiries/{inquiryId} {
-      allow read, write: if request.auth != null;
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
     }
 
-    match /orders/{orderId} {
-      allow read, write: if request.auth != null;
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    match /accessories/{accessoryId} {
-      allow read, write: if request.auth != null;
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function verifiedEmail() {
+      return isSignedIn()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    function isMemberData(data) {
+      return isSignedIn()
+        && ('memberUids' in data)
+        && data.memberUids is list
+        && (request.auth.uid in data.memberUids);
+    }
+
+    function isInvitedData(data) {
+      return isSignedIn()
+        && verifiedEmail() != ''
+        && ('pendingInviteEmails' in data)
+        && data.pendingInviteEmails is list
+        && (verifiedEmail() in data.pendingInviteEmails);
+    }
+
+    function isStudioMember(studioId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/studios/$(studioId))
+        && (request.auth.uid in get(/databases/$(database)/documents/studios/$(studioId)).data.memberUids);
+    }
+
+    function isValidStudio(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 25
+        && data.memberUids[0] is string
+        && data.memberEmails is list && data.memberEmails.size() <= 25
+        && (data.memberEmails.size() == 0 || data.memberEmails[0] is string)
+        && data.pendingInviteEmails is list && data.pendingInviteEmails.size() <= 25
+        && (data.pendingInviteEmails.size() == 0 || data.pendingInviteEmails[0] is string)
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEventType(val) {
+      return val in ['Wedding', 'Pre-Wedding', 'Birthday', 'Corporate', 'Maternity', 'Other'];
+    }
+
+    function isValidInquiry(data) {
+      return data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40
+        && isValidEventType(data.eventType)
+        && data.eventDate is string && data.eventDate.size() <= 20
+        && data.description is string && data.description.size() <= 2000
+        && data.requirement is string && data.requirement.size() <= 2000
+        && (!('estimatedBudget' in data) || data.estimatedBudget == null || (data.estimatedBudget is number && data.estimatedBudget >= 0 && data.estimatedBudget <= 1000000000))
+        && data.source is string && data.source.size() <= 120
+        && data.status in ['open', 'closed-won', 'closed-lost']
+        && data.closedReason is string && data.closedReason.size() <= 500
+        && data.linkedOrderId is string && data.linkedOrderId.size() <= 128
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data) {
+      return data.linkedInquiryId is string && data.linkedInquiryId.size() <= 128
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && isValidEventType(data.eventType)
+        && data.eventDate is string && data.eventDate.size() <= 20
+        && data.orderStatus in ['pending', 'confirmed', 'cancelled']
+        && data.totalOrderAmount is number && data.totalOrderAmount >= 0 && data.totalOrderAmount <= 1000000000
+        && data.amountReceived is number && data.amountReceived >= 0 && data.amountReceived <= 1000000000
+        && data.balanceDue is number && data.balanceDue >= -1000000000 && data.balanceDue <= 1000000000
+        && data.totalExpenses is number && data.totalExpenses >= 0 && data.totalExpenses <= 1000000000
+        && data.netProfit is number && data.netProfit >= -1000000000 && data.netProfit <= 1000000000
+        && data.expenses is list && data.expenses.size() <= 50
+        && (data.expenses.size() == 0 || data.expenses[0] is map)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccessory(data) {
+      return data.item is string && data.item.size() >= 1 && data.item.size() <= 150
+        && data.category in ['Camera Gear', 'Lighting', 'Props', 'Backdrop', 'Storage', 'Other']
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000000
+        && data.vendor is string && data.vendor.size() <= 150
+        && data.purchaseDate is string && data.purchaseDate.size() <= 20
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /studios/{studioId} {
+      allow get: if isSignedIn() && isValidId(studioId) && (
+        (request.auth.uid in resource.data.memberUids) ||
+        (request.auth.token.email_verified == true && request.auth.token.email.lower() in resource.data.pendingInviteEmails)
+      );
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+      allow list: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email.lower() in resource.data.pendingInviteEmails);
+
+      allow create: if isSignedIn()
+        && isValidId(studioId)
+        && incoming().keys().hasAll(['name', 'ownerId', 'memberUids', 'memberEmails', 'pendingInviteEmails', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'ownerId', 'memberUids', 'memberEmails', 'pendingInviteEmails', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().memberUids.size() == 1
+        && isValidStudio(incoming());
+
+      allow update: if isSignedIn()
+        && isValidId(studioId)
+        && isValidStudio(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Action 1: Existing member updates studio details or team invites/members (owner cannot be removed)
+          (isMemberData(existing())
+            && (incoming().ownerId in incoming().memberUids)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'memberUids', 'memberEmails', 'pendingInviteEmails', 'updatedAt']))
+          ||
+          // Action 2: Invited user with verified email accepts invite and grants self membership
+          (isInvitedData(existing())
+            && !(request.auth.uid in existing().memberUids)
+            && (request.auth.uid in incoming().memberUids)
+            && incoming().memberUids.hasAll(existing().memberUids)
+            && incoming().memberUids.size() == existing().memberUids.size() + 1
+            && !(verifiedEmail() in incoming().pendingInviteEmails)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberEmails', 'pendingInviteEmails', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(studioId) && existing().ownerId == request.auth.uid;
+
+      match /inquiries/{inquiryId} {
+        allow get: if isSignedIn() && isValidId(studioId) && isValidId(inquiryId) && isStudioMember(studioId);
+        allow list: if isSignedIn() && isStudioMember(studioId);
+
+        allow create: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(inquiryId)
+          && incoming().keys().hasAll(['clientName', 'phone', 'eventType', 'eventDate', 'description', 'requirement', 'source', 'status', 'closedReason', 'linkedOrderId', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['clientName', 'phone', 'eventType', 'eventDate', 'description', 'requirement', 'estimatedBudget', 'source', 'status', 'closedReason', 'linkedOrderId', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().createdBy == request.auth.uid
+          && isValidInquiry(incoming())
+          && isStudioMember(studioId);
+
+        allow update: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(inquiryId)
+          && isValidInquiry(incoming())
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['clientName', 'phone', 'eventType', 'eventDate', 'description', 'requirement', 'estimatedBudget', 'source', 'status', 'closedReason', 'linkedOrderId', 'updatedAt'])
+          && isStudioMember(studioId);
+
+        allow delete: if isSignedIn() && isValidId(studioId) && isValidId(inquiryId) && isStudioMember(studioId);
+      }
+
+      match /orders/{orderId} {
+        allow get: if isSignedIn() && isValidId(studioId) && isValidId(orderId) && isStudioMember(studioId);
+        allow list: if isSignedIn() && isStudioMember(studioId);
+
+        allow create: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(orderId)
+          && incoming().keys().hasAll(['linkedInquiryId', 'clientName', 'eventType', 'eventDate', 'orderStatus', 'totalOrderAmount', 'amountReceived', 'balanceDue', 'totalExpenses', 'netProfit', 'expenses', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['linkedInquiryId', 'clientName', 'eventType', 'eventDate', 'orderStatus', 'totalOrderAmount', 'amountReceived', 'balanceDue', 'totalExpenses', 'netProfit', 'expenses', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().createdBy == request.auth.uid
+          && isValidOrder(incoming())
+          && isStudioMember(studioId);
+
+        allow update: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(orderId)
+          && isValidOrder(incoming())
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['linkedInquiryId', 'clientName', 'eventType', 'eventDate', 'orderStatus', 'totalOrderAmount', 'amountReceived', 'balanceDue', 'totalExpenses', 'netProfit', 'expenses', 'notes', 'updatedAt'])
+          && isStudioMember(studioId);
+
+        allow delete: if isSignedIn() && isValidId(studioId) && isValidId(orderId) && isStudioMember(studioId);
+      }
+
+      match /accessories/{accessoryId} {
+        allow get: if isSignedIn() && isValidId(studioId) && isValidId(accessoryId) && isStudioMember(studioId);
+        allow list: if isSignedIn() && isStudioMember(studioId);
+
+        allow create: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(accessoryId)
+          && incoming().keys().hasAll(['item', 'category', 'amount', 'vendor', 'purchaseDate', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['item', 'category', 'amount', 'vendor', 'purchaseDate', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+          && incoming().createdBy == request.auth.uid
+          && isValidAccessory(incoming())
+          && isStudioMember(studioId);
+
+        allow update: if isSignedIn()
+          && isValidId(studioId)
+          && isValidId(accessoryId)
+          && isValidAccessory(incoming())
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['item', 'category', 'amount', 'vendor', 'purchaseDate', 'notes', 'updatedAt'])
+          && isStudioMember(studioId);
+
+        allow delete: if isSignedIn() && isValidId(studioId) && isValidId(accessoryId) && isStudioMember(studioId);
+      }
     }
   }
 }

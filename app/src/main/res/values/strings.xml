@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">Apt Aura CRM</string>
+    <string name="brand_title">Apt Aura Studio</string>
+    <string name="brand_subtitle">Photography CRM</string>
+    <string name="sign_in_tagline">Manage inquiries, orders, shoot expenses, studio gear &amp; team access</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="sign_in_note">Uses Google Sign-In. Email/password can be added in Firebase Console.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="loading_crm">Loading Apt Aura Studio CRM…</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_inquiries">Inquiries</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_accessories">Gear</string>
+
+    <string name="dashboard_title">Studio Dashboard</string>
+    <string name="dashboard_subtitle">Confirmed orders, inquiry pipeline &amp; studio expenses</string>
+    <string name="total_income">Total Income</string>
+    <string name="total_income_sub">Confirmed orders only</string>
+    <string name="order_expenses">Order Expenses</string>
+    <string name="order_expenses_sub">Crew, print &amp; shoot costs</string>
+    <string name="accessories_label">Accessories</string>
+    <string name="accessories_sub">Gear &amp; studio purchases</string>
+    <string name="net_profit">Net Profit</string>
+    <string name="net_profit_sub">Income − Order Exp − Gear</string>
+    <string name="inquiries_summary">Inquiries Summary</string>
+    <string name="orders_by_status">Orders by Status</string>
+    <string name="view_all">View all</string>
+    <string name="monthly_chart_title">Income vs Expenses by Month</string>
+    <string name="monthly_chart_empty">Add confirmed orders or accessory expenses to see monthly trends.</string>
+    <string name="pending_client_balances">Pending Client Balances</string>
+    <string name="pending_client_empty">All confirmed orders are fully paid.</string>
+    <string name="pending_expense_payouts">Pending Expense Payouts</string>
+    <string name="pending_expense_empty">No pending vendor or crew payouts on confirmed orders.</string>
+
+    <string name="inquiries_title">Inquiries</string>
+    <string name="new_inquiry">New Inquiry</string>
+    <string name="edit_inquiry">Edit Inquiry</string>
+    <string name="delete_inquiry_title">Delete Inquiry</string>
+    <string name="convert_to_order">Convert to Order</string>
+    <string name="linked_to_order">Order Linked</string>
+    <string name="search_client_hint">Search by client name…</string>
+    <string name="empty_inquiries_title">No inquiries found</string>
+    <string name="empty_inquiries_hint">Tap "New Inquiry" to log a client lead.</string>
+
+    <string name="orders_title">Orders &amp; Income</string>
+    <string name="new_order">New Order</string>
+    <string name="edit_order">Edit Order</string>
+    <string name="delete_order_title">Delete Order</string>
+    <string name="cancel_order_title">Cancel Order?</string>
+    <string name="cancel_order_message">Are you sure you want to cancel this order? This removes it from income and profit totals while keeping it for records.</string>
+    <string name="empty_orders_title">No orders found</string>
+    <string name="empty_orders_hint">Create an order or convert an inquiry to get started.</string>
+
+    <string name="accessories_title">Accessories &amp; Gear</string>
+    <string name="accessories_header_sub">Studio equipment expenses (separate from orders)</string>
+    <string name="add_expense">Add Expense</string>
+    <string name="edit_accessory">Edit Accessory Expense</string>
+    <string name="delete_accessory_title">Delete Accessory Expense</string>
+    <string name="this_month">This Month</string>
+    <string name="this_year">This Year</string>
+    <string name="all_time">All Time</string>
+    <string name="empty_accessories_title">No accessory expenses yet</string>
+    <string name="empty_accessories_hint">Track lenses, lights, backdrops, and storage purchases here.</string>
+
+    <string name="team_title">Team &amp; Permissions</string>
+    <string name="team_invite_button">Invite</string>
+    <string name="team_subtitle">Everyone in this studio has full access to manage inquiries, orders, expenses, and gear.</string>
+    <string name="team_email_label">Collaborator Google Email</string>
+    <string name="team_email_hint">partner@gmail.com</string>
+    <string name="team_send_invite">Send Full-Access Invite</string>
+    <string name="team_share_invite">Share Invite</string>
+    <string name="team_pending_invites">Pending Invites</string>
+    <string name="team_active_members">Members with Full Access</string>
+    <string name="team_owner_badge">Owner • Full Access</string>
+    <string name="team_member_badge">Full Access</string>
+    <string name="team_pending_badge">Pending</string>
+    <string name="team_join_banner_title">Studio Invitation</string>
+    <string name="team_join_button">Join with Full Access</string>
+    <string name="team_decline_button">Dismiss</string>
+    <string name="studio_switcher_label">Active Studio</string>
+
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_revoke">Revoke</string>
+    <string name="action_details">Details</string>
+    <string name="action_keep_editing">Keep Editing</string>
+    <string name="action_yes_cancel">Yes, Cancel Order</string>
+</resources>

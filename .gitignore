@@ -1,21 +1,21 @@
-# Dependencies
-node_modules/
+# Logs
+logs
+*.log
+*-debug.log
+firestore-debug.log
+firebase-debug.log
 
-# Build output
-dist/
-dist-ssr/
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
 
-# Environment variables
+# Secrets & Environment
 .env
 .env.local
 .env.*.local
-
-# Firebase cache and deploy artifacts
-.firebase/
-firebase-debug.log
-firestore-debug.log
-
-# Logs & OS files
-*.log
-.DS_Store
-Thumbs.db

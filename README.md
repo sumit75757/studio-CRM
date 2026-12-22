@@ -1,50 +1,31 @@
-# Apt Aura Studio CRM
+# Apt Aura Studio CRM (Android)
 
-A mobile-first photography studio CRM built with React (Vite + React Router), Tailwind CSS, Zustand, Recharts, and Firebase (Firestore, Firebase Auth, Firebase Hosting).
+A native Android photography studio CRM built with **Kotlin**, **Jetpack Compose**, **Material Design 3**, **Firebase Authentication (Google Sign-In via Credential Manager)**, and **Cloud Firestore**.
 
 ## Features
 
-- **Mobile-first PWA**: Installable ("Add to Home Screen"), bottom tab navigation on mobile, left sidebar on desktop, 44px+ tap targets, and `inputmode="decimal"` on all currency inputs.
-- **Persistent Studio-Owner Login**: Email/password authentication via Firebase Auth with local persistence.
-- **Inquiries Pipeline**: Log client leads, filter by status (`Open`, `Closed-Won`, `Closed-Lost`), search by client name, and convert inquiries directly into pre-filled Orders.
-- **Orders & Income**: Track `Pending`, `Confirmed`, and `Cancelled` orders with live auto-calculation of `balanceDue`, `totalExpenses`, and `netProfit`. Cancelling an order requires confirmation and excludes it from dashboard income/profit totals while keeping it visible for records.
-- **Accessories & Gear Tracker**: Separate tracker for studio equipment purchases with monthly, yearly, and all-time totals.
-- **Dashboard**: Inquiry conversion rate, order counts by status, confirmed income vs. expenses chart by month, net profit, and pending client/vendor payments.
+- **Google Sign-In & Auth Gating**: Persistent Google Sign-In powered by Jetpack Credential Manager (`GetSignInWithGoogleOption`) with automatic silent sign-in on launch.
+- **Full-Permission Team Invites**: Invite collaborators by Google email with full studio permissions to view, create, edit, and delete inquiries, orders, expenses, and gear. Includes native Android share-sheet invites, pending invite acceptance banner, revoke/remove controls, and multi-studio switching.
+- **Studio Dashboard**: Confirmed income, order expenses, accessories spending, net profit, inquiry conversion summary, orders by status, native Compose monthly Income vs. Expenses grouped bar chart, and pending client balance / crew payout lists.
+- **Inquiries Pipeline**: Log client leads, search by name, filter by status (`Open`, `Closed-Won`, `Closed-Lost`), one-tap phone dialer, and convert inquiries directly into pre-filled Orders.
+- **Orders & Income**: Track `Pending`, `Confirmed`, and `Cancelled` orders with live auto-calculation of balance due, total expenses, and net profit. Includes itemized shoot expenses, one-tap Paid/Pending payout toggles, and cancellation confirmation.
+- **Accessories & Gear Tracker**: Separate tracker for studio equipment purchases with this-month, this-year, and all-time totals plus category filtering.
+- **Adaptive Layout**: Bottom navigation bar on phones and navigation rail on tablets/foldables.
 
-## Setup
+## Firebase Setup
 
-### 1. Configure `.env`
-
-Copy `.env.example` to `.env` and fill in your Firebase project credentials from **Project Settings → Your apps → Web app**:
-
-```bash
-cp .env.example .env
-```
-
-Required variables:
-- `VITE_FIREBASE_API_KEY`
-- `VITE_FIREBASE_AUTH_DOMAIN`
-- `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
-- `VITE_FIREBASE_MESSAGING_SENDER_ID`
-- `VITE_FIREBASE_APP_ID`
-
-### 2. Enable Firebase Services
-
-In the Firebase Console for your project:
-1. **Authentication**: Enable **Email/Password** sign-in and create your studio-owner user account.
-2. **Firestore Database**: Create a Firestore database and deploy `firestore.rules`.
-
-### 3. Run Locally
+1. Ensure `app/google-services.json` and `app/src/main/res/values/firebase_applet_config.xml` match your Firebase project and signing SHA-1/SHA-256 certificates.
+2. Deploy `firestore.rules` to your named Firestore database.
+3. Optional: To test rules locally, start the Firestore emulator on port `8085` and run:
 
 ```bash
-npm install
-npm run dev
+FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
 ```
 
-## Deploy to Firebase Hosting
+## Build
 
 ```bash
-npm run build
-firebase deploy
+./gradlew :app:assembleDebug
 ```
+
+> Note: Email/password sign-in from the original web app is omitted in favor of Google Sign-In via Credential Manager; you can enable Email/Password manually in the Firebase Console if needed.

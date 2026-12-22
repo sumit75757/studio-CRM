@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "Studio": {
+      "title": "Studio",
+      "description": "Shared photography studio workspace with full-permission team members and pending verified-email invites.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Studio display name" },
+        "ownerId": { "type": "string", "description": "UID of the studio owner" },
+        "memberUids": { "type": "array", "description": "UIDs of all members with full studio access" },
+        "memberEmails": { "type": "array", "description": "Emails of all active members" },
+        "pendingInviteEmails": { "type": "array", "description": "Lowercase emails invited with full access" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["name", "ownerId", "memberUids", "memberEmails", "pendingInviteEmails", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client lead inquiry for photography events.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string" },
+        "phone": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["Wedding", "Pre-Wedding", "Birthday", "Corporate", "Maternity", "Other"] },
+        "eventDate": { "type": "string" },
+        "description": { "type": "string" },
+        "requirement": { "type": "string" },
+        "estimatedBudget": { "type": "number" },
+        "source": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed-won", "closed-lost"] },
+        "closedReason": { "type": "string" },
+        "linkedOrderId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "phone", "eventType", "eventDate", "description", "requirement", "source", "status", "closedReason", "linkedOrderId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Booked photography order with payment tracking and itemized shoot expenses.",
+      "type": "object",
+      "properties": {
+        "linkedInquiryId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["Wedding", "Pre-Wedding", "Birthday", "Corporate", "Maternity", "Other"] },
+        "eventDate": { "type": "string" },
+        "orderStatus": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "totalOrderAmount": { "type": "number" },
+        "amountReceived": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "expenses": { "type": "array" },
+        "notes": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["linkedInquiryId", "clientName", "eventType", "eventDate", "orderStatus", "totalOrderAmount", "amountReceived", "balanceDue", "totalExpenses", "netProfit", "expenses", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Accessory": {
+      "title": "Accessory",
+      "description": "Studio equipment and gear purchase tracked separately from client orders.",
+      "type": "object",
+      "properties": {
+        "item": { "type": "string" },
+        "category": { "type": "string", "enum": ["Camera Gear", "Lighting", "Props", "Backdrop", "Storage", "Other"] },
+        "amount": { "type": "number" },
+        "vendor": { "type": "string" },
+        "purchaseDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["item", "category", "amount", "vendor", "purchaseDate", "notes", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/studios/{studioId}": {
+      "schema": { "$ref": "#/entities/Studio" },
+      "description": "Shared studio workspace document containing members and pending invites."
+    },
+    "/studios/{studioId}/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Client inquiries belonging to a studio workspace."
+    },
+    "/studios/{studioId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Client orders and shoot expenses belonging to a studio workspace."
+    },
+    "/studios/{studioId}/accessories/{accessoryId}": {
+      "schema": { "$ref": "#/entities/Accessory" },
+      "description": "Studio gear and accessories expenses belonging to a studio workspace."
+    }
+  }
+}
